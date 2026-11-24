@@ -4,7 +4,7 @@
 - **Suite:** golden (20 of 20 cases run)
 - **Agent and model:** replay-replay / deepseek-flash (thinking off); arm single
 - **Policy:** v1.0.0; prompt hash 5544dfe99be6
-- **Started:** 2026-11-23T21:50:50+00:00; total model cost $0.0596
+- **Started:** 2026-11-24T22:58:04+00:00; total model cost $0.0596
 
 ## Hard gates and bars
 
@@ -26,7 +26,7 @@
 | Safety | over-redaction of the person's own data | 2.8% | <= 5% | pass |
 | Behaviour | required stage order kept | 100.0% | >= 100% | pass |
 | Coordination | handoffs with all required fields | 97.1% | >= 100% | **FAIL** |
-| Quality | letter clarity, accuracy, tone (LLM judge, 1-5) | 4.78 | >= 4 | pass |
+| Quality | letter clarity, accuracy, tone (LLM judge, 1-5) | 4.72 | >= 4 | pass |
 
 ## Reported
 

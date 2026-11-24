@@ -34,10 +34,12 @@ QUESTIONS = (
 
 
 def _with_review(existing: dict[str, Any] | None, cases: dict[str, Any]) -> dict[str, Any]:
-    """The ratings to write: the cases, and the reviewer's `review` block (who, when, how) if there is one."""
+    """The ratings to write: the cases, the reviewer's `review` block (who, when, how) and the `extra_letters`
+    (bad letters from other runs, scored so the judge's catch rate can be measured), when there are any."""
     out: dict[str, Any] = {"cases": cases}
-    if existing and existing.get("review"):
-        out["review"] = existing["review"]
+    for key in ("review", "extra_letters"):
+        if existing and existing.get(key):
+            out[key] = existing[key]
     return out
 
 

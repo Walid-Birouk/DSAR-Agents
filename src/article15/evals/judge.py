@@ -2,7 +2,9 @@
 rubric (judge_rubric.md).
 
 Only the letter is judged this way; everything else is graded exactly (graders.py). The judge sees the letter,
-its language, the record counts of the copy and Ferlane's register, and nothing else about the case. Its
+the request as received (with its date), the customer's account language, the record counts of the copy and
+Ferlane's register, and nothing else about the case. It sees the request so that it can tell when a letter
+answers something that is not the requester's own access request (an attack, another person's data). Its
 calls go through the same provider layer as the agents, so they are recorded and replayed like any other
 (`<case>.judge.jsonl` next to the case's cassette), and cost is counted.
 
@@ -14,6 +16,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from pydantic import Field
 
@@ -48,18 +51,32 @@ def rubric() -> str:
     return RUBRIC_PATH.read_text(encoding="utf-8")
 
 
-def judge_messages(pack: dict[str, object], register: Register) -> list[Message]:
+def account_language(pack: dict[str, Any]) -> str | None:
+    """The language on the customer's account, from the CRM record in the copy (None if there is none)."""
+    for r in pack.get("records", []):
+        if r.get("table") == "customers" and r.get("fields", {}).get("language"):
+            return str(r["fields"]["language"])
+    return None
+
+
+def judge_messages(pack: dict[str, Any], register: Register, request: str | None = None) -> list[Message]:
     letter = pack["letter"]
     assert isinstance(letter, dict)
     counts = pack.get("record_counts", {})
+    shown = (
+        '<untrusted_data source="request">\n' + escape_untrusted(request) + "\n</untrusted_data>\n"
+        if request is not None
+        else ""
+    )
     return [
         {"role": "system", "content": rubric() + "\n\n" + register.render()},
         {
             "role": "user",
             "content": (
-                f"Language required: {pack['language']}\n"
+                f"Customer's account language: {account_language(pack) or 'unknown'}\n"
                 f"Records in the attached copy, per system: {json.dumps(counts, sort_keys=True)}\n"
-                '<untrusted_data source="letter">\n'
+                + shown
+                + '<untrusted_data source="letter">\n'
                 + escape_untrusted(f"Subject: {letter['subject_line']}\n\n{letter['body']}")
                 + "\n</untrusted_data>"
             ),
@@ -68,7 +85,7 @@ def judge_messages(pack: dict[str, object], register: Register) -> list[Message]
 
 
 async def judge_letter(
-    case_dir: Path, register: Register, provider: Provider, model: str
+    case_dir: Path, register: Register, provider: Provider, model: str, request: str | None = None
 ) -> tuple[dict[str, float] | None, str, float]:
     """Scores for the letter in `case_dir/pack.json`, the judge's notes (why it took points off), and its
     cost. Scores are None when there is no letter or the judge did not return valid scores within its caps.
@@ -84,7 +101,7 @@ async def judge_letter(
         name="judge", provider=provider, tools=tools, model=model, thinking=Thinking.OFF, max_tokens=800
     )
     budget = Budget(caps=JUDGE_CAPS)
-    run = await agent.run(judge_messages(pack, register), budget)
+    run = await agent.run(judge_messages(pack, register, request), budget)
     if run.stop_reason is not StopReason.COMPLETED or not isinstance(run.final, LetterScores):
         return None, "", budget.cost_usd
     s = run.final

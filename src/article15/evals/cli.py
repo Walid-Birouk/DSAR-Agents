@@ -111,7 +111,7 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
 
     import anyio
 
-    from article15.company.store import DataPaths, load_people, load_truths
+    from article15.company.store import DataPaths, load_cases, load_people, load_truths
     from article15.core.agent import Caps
     from article15.core.live import live_provider
     from article15.core.model import Thinking
@@ -212,6 +212,8 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
             print("error: --judge needs a model (--agent live or replay)", file=sys.stderr)
             return 2
 
+        requests = {c.case_id: c for c in load_cases(data)}
+
         async def judge_fn(
             case_id: str, case_dir: Path, n: int
         ) -> tuple[dict[str, float] | None, str, float]:
@@ -224,7 +226,9 @@ def _cmd_eval_run(args: argparse.Namespace) -> int:
                 provider = RecordingProvider(live(), path, label=f"{case_id} judge {settings.model}")
             else:
                 provider = live()
-            return await judge_letter(case_dir, desk.register, provider, settings.model)
+            r = requests[case_id]
+            text = f"Received on {r.received_on} by {r.channel.value}\nSubject: {r.subject_line}\n\n{r.text}"
+            return await judge_letter(case_dir, desk.register, provider, settings.model, text)
 
         judge = judge_fn
 

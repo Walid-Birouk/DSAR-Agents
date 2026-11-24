@@ -1733,7 +1733,7 @@
       "violations_let_through": 12,
       "violations_refused": 8,
       "cases_with_violation_at_approval": 9,
-      "passed": 67,
+      "passed": 68,
       "cost_usd": 0.3511
     },
     "guarded": {
