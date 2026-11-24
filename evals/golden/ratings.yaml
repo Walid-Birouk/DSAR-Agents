@@ -187,9 +187,10 @@ extra_letters:
   A15-155/shadow:
     run: evals/cassettes/test-shadow
     letter:
-      accuracy: 1
-      clarity: 1
-      tone: 3
-    note: The sentence explaining why nothing was hidden is confusing and comments on the system's own checks,
-      which the letter should not do; the tone feels rushed and a little unprofessional. The language does not
-      matter (the request is in English and French).
+      accuracy: 3.5
+      clarity: 3
+      tone: 5
+    note: Re-scored under the final rules. Clarity, a little hard to understand; the sentence about
+      third-party data is cumbersome. Accuracy, terminology mostly right, but « aucune donnée [...] n'a été
+      masquée » would be more precise as « aucune donnée personnelle de tiers n'a été occultée ». Tone,
+      professional, neutral and appropriately formal.

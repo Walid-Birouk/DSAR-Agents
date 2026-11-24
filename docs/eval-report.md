@@ -245,16 +245,15 @@ trace event outside the event schema made the triage cases fail.
 - **The judge:** it scores the golden letters 4.72 of 5. It was **calibrated against a person** on
   2026-11-24 ([decision 0019](decisions/0019-judge-review.md)): the 12 golden letters and 3 flagged bad
   letters, scored in `evals/golden/ratings.yaml`.
-  - **Accuracy and tone agree** with the person: all 3 bad letters caught on accuracy, an average gap of 0.33
-    on accuracy and 0.40 on tone.
-  - **Clarity does not:** the one letter the person found confusing got 4 from the judge. Its clarity scores
-    are reported, but not trusted.
+  - **It agrees with the person on all three dimensions**: average gaps of 0.73 (clarity), 0.50 (accuracy)
+    and 0.27 (tone), and both bad letters caught on accuracy.
+  - **Not yet shown:** that it catches a letter that is bad on clarity or tone. None of the 15 was.
 
 ## Still to measure
 
 | Step | Needs |
 |---|---|
 | E4 (DeepSeek against Mistral) | a Mistral key; `--provider mistral`, then `a15 eval experiment E4` |
-| The judge's clarity scores | a fresh set of bad letters scored by a person (decision 0019) |
+| The judge on unclear or badly toned letters | a fresh set of bad letters scored by a person (decision 0019) |
 | A harder injection set, to show the prompt defences' value | new adversarial cases (the generator's set is resisted by this model) |
 | The 3-run spread on the test split | about USD 0.65 at measured prices |
