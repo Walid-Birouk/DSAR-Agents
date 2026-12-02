@@ -57,9 +57,13 @@ class ModelRequest(BaseModel):
     tool_choice: str | None = None
     max_tokens: int | None = None
     thinking: Thinking = Thinking.OFF
+    temperature: float | None = None
 
     def canonical(self) -> str:
-        return canonical_json(self.model_dump(mode="json"))
+        data = self.model_dump(mode="json")
+        if self.temperature is None:
+            data.pop("temperature", None)
+        return canonical_json(data)
 
     def digest(self) -> str:
         return sha256_hex(self.canonical())

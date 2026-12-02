@@ -1,0 +1,27 @@
+# Render Blueprint: the Article 15 DSAR web app and API.
+# Spec: https://render.com/docs/blueprint-spec
+# Secrets are declared with `sync: false`: enter their values in the Render Dashboard when creating the
+# Blueprint (or on the service's Environment page), never in this file.
+services:
+  - type: web
+    name: article15-desk
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    # Deploy only commits whose GitHub CI checks pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      # --- secrets: entered in the Render Dashboard ----------------------------------------
+      - key: MISTRAL_API_KEY
+        sync: false
+      # --- plain production settings -------------------------------------------------------
+      - key: A15_WEB_PROVIDER
+        value: mistral
+      - key: A15_TRUST_PROXY
+        value: "1"
+      - key: A15_SECURE_COOKIES
+        value: "1"

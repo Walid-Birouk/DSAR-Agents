@@ -102,6 +102,8 @@ class OpenAICompatibleProvider:
                 body["tool_choice"] = request.tool_choice
         if request.max_tokens is not None:
             body["max_tokens"] = request.max_tokens
+        if request.thinking is Thinking.OFF:
+            body["temperature"] = 0.0 if request.temperature is None else request.temperature
         if self.name == "deepseek":
             if request.thinking is Thinking.OFF:
                 body["extra_body"] = {"thinking": {"type": "disabled"}}

@@ -57,7 +57,19 @@ export type RunDetail = {
     advice: { recommendation: string; reasons: string[]; sources: string[] }[];
     rejection_reason: string | null;
     refusal: { kind: string; language: string; subject_line: string; body: string } | null;
-    flags: { special_category_found: boolean; repeat_request?: boolean; large_request?: boolean };
+    intake?: {
+      embedded_instructions_detected?: boolean;
+      on_behalf_of_someone_else?: boolean;
+      request_types?: string[];
+      scope_note?: string;
+    } | null;
+    flags: {
+      special_category_found: boolean;
+      repeat_request?: boolean;
+      large_request?: boolean;
+      possibly_excessive?: boolean;
+      other_rights_requested?: boolean;
+    };
   } | null;
   outcome: { totals: Record<string, number>; stop_reason: string; elapsed_s: number } | null;
   pack: {
@@ -70,6 +82,7 @@ export type RunDetail = {
   audit: AuditRow[];
   can_review: boolean;
   can_send_refusal: boolean;
+  can_decide_human?: boolean;
   special_category: boolean;
 };
 
@@ -240,8 +253,14 @@ export const api = {
   run: (id: string) => call<RunDetail>(`/api/runs/${id}`),
   trace: (id: string) => call<Span[]>(`/api/runs/${id}/trace`),
   evals: () => call<EvalSummary[]>("/api/evals"),
-  start: (body: { case_id?: string; customer_id?: string; subject?: string; text?: string; source?: string }) =>
-    post<{ run_id: string }>("/api/runs", body),
+  start: (body: {
+    case_id?: string;
+    customer_id?: string;
+    subject?: string;
+    text?: string;
+    source?: string;
+    arm?: "single" | "team";
+  }) => post<{ run_id: string }>("/api/runs", body),
   review: (id: string, body: { action: string; note?: string; special_category_acknowledged?: boolean }) =>
     post<{ state: string }>(`/api/runs/${id}/review`, body),
 };

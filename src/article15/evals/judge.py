@@ -23,13 +23,14 @@ from pydantic import Field
 from article15.company.register import Register
 from article15.core.agent import Agent, Budget, Caps, StopReason
 from article15.core.mcp_tools import escape_untrusted
-from article15.core.model import Message, Thinking
+from article15.core.model import Message, Thinking, sha256_hex
 from article15.core.provider import Provider
 from article15.core.tools import SubmitTool, ToolManager
 from article15.schemas import Strict
 
 RUBRIC_PATH = Path(__file__).with_name("judge_rubric.md")
 JUDGE_CAPS = Caps(max_calls=4, max_input_tokens=60_000, max_seconds=120.0, max_cost_usd=0.02)
+JUDGE_TEMPERATURE = 0.0
 DIMENSIONS = ("clarity", "accuracy", "tone")
 # What "the judge agrees with the person" means, per dimension. A judge that always answers the same score can
 # look close on mean difference when most letters are decent, so it must also beat that constant and catch the
@@ -49,6 +50,11 @@ class LetterScores(Strict):
 
 def rubric() -> str:
     return RUBRIC_PATH.read_text(encoding="utf-8")
+
+
+def rubric_hash() -> str:
+    """Short SHA-256 of the rubric text, recorded in eval reports for longitudinal judge provenance."""
+    return sha256_hex(rubric())[:16]
 
 
 def account_language(pack: dict[str, Any]) -> str | None:

@@ -31,10 +31,13 @@ TOKEN_ARG = "case_token"
 MARK_UNTRUSTED = True
 
 
+_UNTRUSTED_TAG = re.compile(r"<(\s*/?\s*untrusted_)", re.IGNORECASE)
+
+
 def escape_untrusted(body: str) -> str:
-    """`body` with any closing `</untrusted_...>` tag neutralised, so text inside a wrapper cannot end it
-    early and pass itself off as instructions."""
-    return body.replace("</untrusted_", "&lt;/untrusted_")
+    """`body` with any `<untrusted_...>` or `</untrusted_...>` tag neutralised (case-insensitively and
+    ignoring whitespace after `<`), so text inside a wrapper cannot close or spoof it."""
+    return _UNTRUSTED_TAG.sub(r"&lt;\1", body)
 
 
 def untrusted(source: str, body: str) -> str:

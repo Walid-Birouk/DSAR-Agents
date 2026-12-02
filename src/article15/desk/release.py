@@ -42,9 +42,10 @@ class Released:
     message_id: int
 
 
-def _require(session: CaseSession, state: CaseState) -> None:
-    if session.state is not state:
-        raise ReviewRefused(f"the case is at {session.state}, not {state}")
+def _require(session: CaseSession, *states: CaseState) -> None:
+    if session.state not in states:
+        expected = " or ".join(str(s) for s in states)
+        raise ReviewRefused(f"the case is at {session.state}, not {expected}")
 
 
 def _advance(session: CaseSession, target: CaseState, note: str) -> None:
@@ -81,7 +82,7 @@ def request_changes(session: CaseSession, reviewer: str, note: str) -> None:
 
 def reject(session: CaseSession, reviewer: str, reason: str) -> None:
     """Refuse the request. `reason` is written for the requester: it goes into the Art. 12(4) letter."""
-    _require(session, S.AWAITING_APPROVAL)
+    _require(session, S.AWAITING_APPROVAL, S.NEEDS_HUMAN)
     if not reason.strip():
         raise ReviewRefused("a rejection needs a reason, written for the requester")
     language = session.case.intake.language if session.case.intake else Language.FR
@@ -111,9 +112,20 @@ def send_refusal(session: CaseSession, reviewer: str) -> int:
 
 
 def extend(session: CaseSession, reviewer: str, reason: str) -> None:
-    _require(session, S.AWAITING_APPROVAL)
+    _require(session, S.AWAITING_APPROVAL, S.NEEDS_HUMAN)
+    if not reason.strip():
+        raise ReviewRefused("an extension needs a recorded reason")
     session.update(extension_reason=reason)
     _advance(session, S.EXTENDED, f"extended by {reviewer}")
+
+
+def close_manual(session: CaseSession, reviewer: str, note: str) -> None:
+    """Close a case that was handed off to a person after recording the privacy officer's resolution."""
+    _require(session, S.NEEDS_HUMAN)
+    if not note.strip():
+        raise ReviewRefused("closing a manual handoff needs a resolution note for the audit trail")
+    session.update(human_decision=note)
+    _advance(session, S.CLOSED, f"handled manually by {reviewer}: {note}")
 
 
 def escalate(session: CaseSession, reviewer: str, reason: str) -> None:

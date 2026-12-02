@@ -33,6 +33,7 @@ class StartRun(BaseModel):
     subject: str = Field(default="", max_length=200)
     text: str = Field(default="", max_length=4000)
     source: str = Field(default="preset", pattern="^(preset|visitor|break|story)$")
+    arm: str | None = Field(default=None, pattern="^(single|team)$")
     challenge: str = ""
     nonce: str = ""
 
@@ -133,7 +134,7 @@ def create_app(cfg: WebConfig, frontend: Path | None = FRONTEND) -> FastAPI:
             service.admit_live(client_ip(request), body.challenge, body.nonce)
 
         run_id = await service.start(
-            sid, case_id=body.case_id, visitor=visitor, source=body.source, admit=admit
+            sid, case_id=body.case_id, visitor=visitor, source=body.source, arm=body.arm, admit=admit
         )
         return {"run_id": run_id}
 

@@ -22,6 +22,7 @@ COPY --from=web /web/dist frontend/dist
 RUN /app/.venv/bin/a15 generate --out data/generated
 RUN useradd --system --uid 10015 --home /app desk && mkdir -p runs && chown -R desk:desk runs
 USER desk
+# Render sets PORT (10000 by default); docker compose uses 8000.
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
-CMD ["/app/.venv/bin/a15", "web", "--host", "0.0.0.0", "--port", "8000", "--root", "runs/web"]
+HEALTHCHECK --interval=30s --timeout=5s CMD ["sh", "-c", "python -c \"import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\\\"PORT\\\", \\\"8000\\\")}/api/health', timeout=4)\""]
+CMD ["sh", "-c", "exec /app/.venv/bin/a15 web --host 0.0.0.0 --port ${PORT:-8000} --root runs/web"]

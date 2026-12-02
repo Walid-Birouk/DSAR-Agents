@@ -126,6 +126,7 @@ class Agent:
     tools: ToolManager
     model: str
     thinking: Thinking = Thinking.OFF
+    temperature: float | None = None
     max_tokens: int | None = 8192
     sink: EventSink = field(default_factory=NullSink)
     nudge: str = DEFAULT_NUDGE
@@ -145,6 +146,7 @@ class Agent:
             tool_choice=self._tool_choice(),
             max_tokens=self.max_tokens,
             thinking=self.thinking,
+            temperature=self.temperature,
         )
 
     async def run(self, messages: list[Message], budget: Budget) -> AgentRun:

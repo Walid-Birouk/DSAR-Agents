@@ -11,6 +11,8 @@
 
 from __future__ import annotations
 
+import random
+
 from article15.evals.metrics import SPEC
 from article15.evals.report import Report, fmt
 
@@ -54,6 +56,27 @@ def _label(r: Report) -> str:
     return f"{run.arm}{extra} / {run.model} / policy v{run.policy_version}"
 
 
+def paired_bootstrap_ci(
+    a: Report, b: Report, resamples: int = 2000, seed: int = 0
+) -> tuple[float, float, float, int] | None:
+    """Paired bootstrap 95% CI for pass_rate(B) - pass_rate(A) over shared cases.
+
+    Returns (observed_diff, ci_low, ci_high, n_shared), or None when fewer than 10 cases are shared.
+    """
+    by_a = {g.case_id: int(g.passed) for g in a.grades}
+    pairs = [(by_a[g.case_id], int(g.passed)) for g in b.grades if g.case_id in by_a]
+    n = len(pairs)
+    if n < 10:
+        return None
+    diffs = [pb - pa for pa, pb in pairs]
+    observed = sum(diffs) / n
+    rng = random.Random(seed)
+    samples = sorted(sum(rng.choices(diffs, k=n)) / n for _ in range(resamples))
+    lo = samples[int(0.025 * resamples)]
+    hi = samples[min(resamples - 1, int(0.975 * resamples))]
+    return observed, lo, hi, n
+
+
 def markdown(experiment: str, a: Report, b: Report) -> str:
     title = EXPERIMENTS.get(experiment, experiment)
     lines = [
@@ -73,6 +96,15 @@ def markdown(experiment: str, a: Report, b: Report) -> str:
     lines += [
         "",
         f"Total model cost: A ${a.total_cost_usd:.4f}, B ${b.total_cost_usd:.4f}.",
+    ]
+    ci = paired_bootstrap_ci(a, b)
+    if ci is not None:
+        diff, lo, hi, n = ci
+        lines.append(
+            f"Pass-rate difference (B - A): {diff:+.1%} "
+            f"(95% paired bootstrap CI: [{lo:+.1%}, {hi:+.1%}], n={n})."
+        )
+    lines += [
         "",
         "Cases where the verdict differs:",
         "",

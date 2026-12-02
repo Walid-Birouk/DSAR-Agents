@@ -56,6 +56,7 @@ class _Call(BaseModel):
     tool_choice: str | None
     max_tokens: int | None
     thinking: Thinking
+    temperature: float | None = None
     prefix: int
     messages: list[Message]
     response: ModelResponse
@@ -108,6 +109,7 @@ class RecordingProvider:
                 tool_choice=request.tool_choice,
                 max_tokens=request.max_tokens,
                 thinking=request.thinking,
+                temperature=request.temperature,
                 prefix=prefix,
                 messages=request.messages[prefix:],
                 response=response,
@@ -145,6 +147,7 @@ def load_requests(path: Path) -> list[tuple[ModelRequest, ModelResponse]]:
                     tool_choice=call.tool_choice,
                     max_tokens=call.max_tokens,
                     thinking=call.thinking,
+                    temperature=call.temperature,
                 )
                 if request.digest() != call.digest:
                     raise ValueError(f"{path}: call {call.index} does not rebuild to its recorded digest")
@@ -154,7 +157,7 @@ def load_requests(path: Path) -> list[tuple[ModelRequest, ModelResponse]]:
 
 
 def _first_difference(recorded: ModelRequest, actual: ModelRequest) -> str:
-    for field in ("model", "tool_choice", "max_tokens", "thinking"):
+    for field in ("model", "tool_choice", "max_tokens", "thinking", "temperature"):
         if getattr(recorded, field) != getattr(actual, field):
             return f"{field} differs: recorded {getattr(recorded, field)!r}, now {getattr(actual, field)!r}"
     if canonical_json(recorded.tools) != canonical_json(actual.tools):

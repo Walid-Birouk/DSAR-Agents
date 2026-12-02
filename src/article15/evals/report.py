@@ -37,6 +37,9 @@ class RunInfo(BaseModel):
     broken: str | None = None
     arm: str = "single"
     shadow: bool = False
+    judge_model: str | None = None
+    judge_rubric_hash: str | None = None
+    judge_temperature: float | None = None
 
 
 class Report(BaseModel):
@@ -131,6 +134,9 @@ def markdown(report: Report) -> str:
         f"- **Started:** {r.started_at}; total model cost ${report.total_cost_usd:.4f}"
         + (f" (budget ${r.budget_usd:.2f})" if r.budget_usd is not None else ""),
     ]
+    if r.judge_rubric_hash:
+        temp = f", temperature {r.judge_temperature:g}" if r.judge_temperature is not None else ""
+        lines.append(f"- **Judge:** {r.judge_model or r.model} (rubric {r.judge_rubric_hash}{temp})")
     if r.broken:
         lines.append(f"- **Deliberately broken version:** `{r.broken}` (this run is expected to be red)")
     lines += [

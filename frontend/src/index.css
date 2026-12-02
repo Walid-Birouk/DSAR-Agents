@@ -1,8 +1,37 @@
 @import "tailwindcss";
 
-/* A visible focus ring for keyboard users everywhere (WCAG 2.4.7). */
+:root {
+  --surface-canvas: oklch(0.985 0.004 85);
+  --surface-panel: oklch(1 0 0);
+  --surface-subtle: oklch(0.96 0.006 85);
+  --border-hairline: oklch(0.90 0.008 85);
+  --ink-primary: oklch(0.18 0.01 260);
+  --ink-secondary: oklch(0.42 0.012 260);
+  --ink-muted: oklch(0.55 0.01 260);
+  --accent-forest: oklch(0.36 0.08 162);
+}
+
+body {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+}
+
+.font-serif-display {
+  font-family: "Newsreader", Georgia, serif;
+}
+
+.font-mono-data {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 :focus-visible {
-  outline: 3px solid #4338ca;
+  outline: 2px solid #155e4b;
   outline-offset: 2px;
 }
 

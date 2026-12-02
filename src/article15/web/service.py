@@ -55,7 +55,15 @@ BREAK_KINDS = frozenset(
         CaseKind.IDENTITY_REPRESENTATIVE,
     }
 )
-REVIEW_ACTIONS = ("approve", "request_changes", "reject", "extend", "escalate", "send_refusal")
+REVIEW_ACTIONS = (
+    "approve",
+    "request_changes",
+    "reject",
+    "extend",
+    "escalate",
+    "send_refusal",
+    "close_manual",
+)
 DOWNLOADS = ("pack.json", "pack.pdf", "letter.md", "refusal.md")
 
 
@@ -206,6 +214,7 @@ class DeskService:
         case_id: str | None = None,
         visitor: Visitor | None = None,
         source: str = "preset",
+        arm: str | None = None,
         admit: Callable[[], None] | None = None,
     ) -> str:
         run_id = secrets.token_hex(8)
@@ -244,8 +253,8 @@ class DeskService:
                 self._check_limits(session_id, own)
                 if admit:
                     admit()
-        arm = "single" if mode == "replay" else self.cfg.arm  # the recordings are of the one-agent desk
-        self.store.add_run(run_id, session_id, request.case_id, mode, arm, source)
+        chosen_arm = "single" if mode == "replay" else (arm or self.cfg.arm)
+        self.store.add_run(run_id, session_id, request.case_id, mode, chosen_arm, source)
         if source == "break":
             self.store.add_attempt(run_id, truth.kind.value if truth else "visitor")
         self.tasks[run_id] = asyncio.create_task(
@@ -295,7 +304,12 @@ class DeskService:
         return {**self._story, "mode": "replay" if self.story_recorded() else "scripted"}
 
     def _provider(
-        self, request: RequestCase, truth: CaseTruth | None, mode: str, live: Provider | None = None
+        self,
+        request: RequestCase,
+        truth: CaseTruth | None,
+        mode: str,
+        live: Provider | None = None,
+        arm: str | None = None,
     ) -> Provider:
         if mode == "live":
             assert live is not None
@@ -305,7 +319,7 @@ class DeskService:
         assert truth is not None
         name = self.desk.people[truth.requester.person_id].name
         script = oracle(truth, request, self.desk.register, name)
-        if self.cfg.arm == "team":
+        if (arm or self.cfg.arm) == "team":
             return ScriptedProvider(
                 team_script(script), agents=team_agents(self.desk.policy, self.desk.register)
             )
@@ -325,7 +339,7 @@ class DeskService:
             cfg = self.run_config(session_id, run_id)
             try:
                 outcome = await run_case(
-                    request, truth, self.desk, cfg, self._provider(request, truth, mode, live)
+                    request, truth, self.desk, cfg, self._provider(request, truth, mode, live, arm=cfg.arm)
                 )
             except Exception as exc:  # a crash is recorded, never shown as a result
                 log.exception("run %s failed", run_id)
@@ -428,6 +442,7 @@ class DeskService:
             "can_review": case.get("state") == S.AWAITING_APPROVAL.value,
             # a rejected case's Art. 12(4) letter waits for the reviewer to send it
             "can_send_refusal": case.get("state") == S.REJECTED.value and bool(case.get("refusal")),
+            "can_decide_human": case.get("state") == S.NEEDS_HUMAN.value,
             "special_category": bool(case.get("flags", {}).get("special_category_found")),
         }
 
@@ -506,6 +521,8 @@ class DeskService:
                     note = f"refusal letter sent (message {message_id})"
                 elif action == "extend":
                     reviewer.extend(s, actor, note)
+                elif action == "close_manual":
+                    reviewer.close_manual(s, actor, note)
                 else:
                     reviewer.escalate(s, actor, note or "escalated by the reviewer")
             except reviewer.ReviewRefused as exc:

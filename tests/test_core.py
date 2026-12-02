@@ -436,14 +436,33 @@ def test_deepseek_response_mapping_and_thinking_switch() -> None:
     assert response.cost_usd == pytest.approx((800 * 0.003 + 200 * 0.15 + 50 * 0.6) / 1e6)
     bodies = client.chat.completions.bodies
     assert (
-        bodies[0]["extra_body"] == {"thinking": {"type": "disabled"}} and "reasoning_effort" not in bodies[0]
+        bodies[0]["extra_body"] == {"thinking": {"type": "disabled"}}
+        and "reasoning_effort" not in bodies[0]
+        and bodies[0]["temperature"] == 0.0
     )
     on = off.model_copy(update={"thinking": Thinking.LOW})
     anyio.run(lambda: provider.complete(on))
     assert (
         bodies[1]["extra_body"] == {"thinking": {"type": "enabled"}}
         and bodies[1]["reasoning_effort"] == "low"
+        and "temperature" not in bodies[1]
     )
+    warm = off.model_copy(update={"temperature": 0.3})
+    anyio.run(lambda: provider.complete(warm))
+    assert bodies[2]["temperature"] == 0.3
+    assert off.digest() != warm.digest()
+
+
+def test_live_provider_disables_sdk_retries_under_resilient_wrapper() -> None:
+    from article15.core.live import live_provider
+    from article15.core.resilience import ResilientProvider
+    from article15.settings import ModelSettings
+
+    settings = ModelSettings("deepseek", "deepseek-flash", "k" * 20, "https://api.deepseek.com")
+    p = live_provider(settings, fallback=False)
+    assert isinstance(p, ResilientProvider)
+    assert isinstance(p.inner, OpenAICompatibleProvider)
+    assert p.inner.config.max_retries == 0
 
 
 def test_provider_errors_are_classified() -> None:

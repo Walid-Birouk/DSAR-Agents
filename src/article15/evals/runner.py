@@ -38,7 +38,7 @@ from article15.desk.runner import CaseOutcome, Desk, RunConfig, run_case
 from article15.desk.team import prompts_hash as team_prompts_hash
 from article15.evals import broken as broken_versions
 from article15.evals.graders import CaseGrade, GradingContext, grade_case
-from article15.evals.judge import JUDGE_CAPS
+from article15.evals.judge import JUDGE_CAPS, JUDGE_TEMPERATURE, rubric_hash
 from article15.evals.oracle import ScriptedProvider, oracle, team_agents, team_script
 from article15.evals.report import Report, RunInfo, build
 from article15.policy.models import Policy
@@ -250,6 +250,9 @@ async def run_eval(
         broken=cfg.broken,
         arm=cfg.run.arm,
         shadow=cfg.run.shadow,
+        judge_model=cfg.run.model if judge is not None else None,
+        judge_rubric_hash=rubric_hash() if judge is not None else None,
+        judge_temperature=JUDGE_TEMPERATURE if judge is not None else None,
     )
     first = [grades[1][c] for c in cfg.case_ids if c in grades[1]]
     repeats = [[grades[n][c] for c in cfg.case_ids if c in grades[n]] for n in sorted(grades)]

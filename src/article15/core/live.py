@@ -16,6 +16,7 @@ def _one(settings: ModelSettings) -> Provider:
             base_url=settings.base_url,
             api_key=settings.api_key,
             timeout_s=settings.timeout_s,
+            max_retries=0,
         )
     )
     return ResilientProvider(raw)
