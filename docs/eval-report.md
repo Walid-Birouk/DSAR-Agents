@@ -190,7 +190,7 @@ leave out:
 **A real deployment** would have code summarise bulky records (web logs, order lines), so the model reads
 only the free text that needs judgement. That is not built.
 
-## The harness on a perfect agent (full suite, 160 cases)
+## Oracle verification (full suite, 160 cases)
 
 `uv run a15 eval run --suite full --arm single|team --jobs 8` (oracle; also in CI):
 

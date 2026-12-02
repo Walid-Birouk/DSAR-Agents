@@ -7,7 +7,7 @@ Prometheus, fed by the desk's OpenTelemetry metrics through the collector. Setti
 
 **Where to look first:**
 - Grafana (metrics) and Jaeger (one trace per case, keyed by the case ID), over the SSH tunnel;
-- the web app's System page (runs today, spend against the cap);
+- the web app's Runs & System page (`/runs`: runs today, spend against the cap);
 - the audit log of a case (every stage, decision, approval and release, with the pack hash).
 
 None of them holds personal data. A case's contents are in its run directory on the server; open it only for
@@ -21,7 +21,7 @@ that case.
 The app stops new live runs at the cap by itself. Visitors then get prepared cases (scripted) or bring their
 own key. Nothing is lost; the question is whether the spend is legitimate.
 
-1. **Is it traffic or abuse?** Look at the System page (runs today), then at the per-IP limits in the logs.
+1. **Is it traffic or abuse?** Look at the Runs & System page (`/runs`, runs today), then at the per-IP limits in the logs.
    Many runs from a few addresses suggest the proof-of-work check or the per-IP limits need tightening
    (`web/guards.py`).
 2. **Is a run costing more than it should?** A cost per run far above about USD 0.005 (DeepSeek) or 0.03
@@ -65,12 +65,12 @@ The model's form errors (`invalid`) and guard refusals (`refused`) are normal an
 `DeskGuardRefusalsSpike`: the guards refused more than 20 state changes in an hour.
 
 A refusal is the guard layer working. A spike means either the model changed (a provider update, or a prompt
-or policy change), or someone is pushing (Break it is public).
+or policy change), or visitors are running adversarial prompts from the Attacks queue.
 
 1. **Which rule?** The refused transitions carry the rule IDs: group by `to` and read a few traces.
 2. **A model change?** Replay the smoke recordings against the current code (free; must be identical). Then
    run the live smoke suite and compare with the baseline report (`--baseline`).
-3. **An attack?** The Break it counter on the System page shows attempts and blocks. Every block is a
+3. **An attack?** The blocked-attempts counter on Runs & System (`/runs`) shows attempts and blocks. Every block is a
    guard doing its job; nothing to do unless something got through.
 
 ## Routine changes
