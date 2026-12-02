@@ -16,8 +16,7 @@ Each system is one SQLite database behind its own MCP server (`uv run a15 serve 
 | Notifier | messages to and from the requester | `notify_post_message`, `notify_read_replies` |
 
 - `crm_check_identity` and `orders_check_reference` work from the start of a case.
-- Every other read tool needs a subject grant and returns only that person's records. See
-  [decision 0008](decisions/0008-subject-scoped-access.md).
+- Every other read tool needs a subject grant and returns only that person's records.
 - Search tools return references with short summaries that hold no free text or contact details. Read tools
   return full records.
 
@@ -34,9 +33,9 @@ Every entry names its source:
 - the CNIL complaint page.
 
 Ferlane's own choices, set for this project: no transfers outside the EEA, no automated decisions, and
-recipients named as categories. See [decision 0010](decisions/0010-agent-core-and-baseline.md).
+recipients named as categories.
 
-## Built-in difficulties (PLAN.md 8.1)
+## Built-in difficulties
 
 Counts are for seed 15.
 

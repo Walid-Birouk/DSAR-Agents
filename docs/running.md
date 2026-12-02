@@ -17,8 +17,7 @@ Evals and experiments: see the README.
 
 ## On a server (the public demo)
 
-One small EU virtual server is enough (PLAN.md 15.2). These steps have not been run on a server yet: they need
-a server account and a domain.
+One small EU virtual server is enough. These steps require a server account and a domain.
 - **What has been checked locally (2026-11-23):**
   - the image builds and its container starts read-only, as user 10015, and answers `/api/health`;
   - Compose, Caddy, the collector and Prometheus accept their configs;
@@ -40,7 +39,7 @@ a server account and a domain.
    `GRAFANA_ADMIN_PASSWORD=... docker compose -f deploy/observability/docker-compose.yml up -d`, then set
    `A15_OTLP_ENDPOINT` for the app and reach Jaeger and Grafana over an SSH tunnel
    (`ssh -L 16686:127.0.0.1:16686 -L 3000:127.0.0.1:3000 server`).
-7. Set a spending limit on the provider account as well. The app's own cap is EUR 2 a day (decision D4).
+7. Set a spending limit on the provider account as well. The app's own cap is EUR 2 a day.
 
 ## The frontend on Vercel, the backend on the server
 

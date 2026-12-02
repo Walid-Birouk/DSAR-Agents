@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" role="img" aria-label="Article 15 DSAR Operations Desk Architecture">
+  <defs>
+    <style>
+      .bg { fill: #faf9f6; }
+      .box { fill: #ffffff; stroke: #16181d; stroke-width: 1.75; rx: 10; }
+      .box-accent { fill: #ecfdf5; stroke: #155e4b; stroke-width: 2; rx: 10; }
+      .box-guard { fill: #fef3f2; stroke: #b42318; stroke-width: 2; rx: 10; }
+      .box-human { fill: #fffbeb; stroke: #9a5b13; stroke-width: 2; rx: 10; }
+      .box-sub { fill: #f3f1ec; stroke: #555966; stroke-width: 1.4; rx: 8; }
+      .title { font-family: "Virgil", "Segoe Print", "IBM Plex Sans", sans-serif; font-size: 16px; font-weight: 700; fill: #16181d; }
+      .sub { font-family: "IBM Plex Sans", -apple-system, sans-serif; font-size: 12px; fill: #555966; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; fill: #155e4b; }
+      .mono-red { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; fill: #b42318; }
+      .mono-amber { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; fill: #9a5b13; }
+      .edge { fill: none; stroke: #16181d; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+      .edge-dashed { fill: none; stroke: #555966; stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: round; }
+      .edge-label { font-family: "IBM Plex Sans", sans-serif; font-size: 11px; font-weight: 600; fill: #555966; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16181d" />
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#555966" />
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="560" rx="12" />
+
+  <!-- Header -->
+  <text x="32" y="38" class="title" style="font-size:20px;">Article 15 — System Architecture &amp; Trust Boundaries</text>
+  <text x="32" y="58" class="sub">Untrusted requests enter at left; deterministic code guards sit between the LLM and every data store or outbound action.</text>
+
+  <!-- 1. Browser / Privacy Officer Desk -->
+  <g transform="translate(32, 92)">
+    <rect class="box" width="195" height="150" />
+    <!-- Monitor icon -->
+    <g transform="translate(16, 16)" stroke="#155e4b" stroke-width="1.8" fill="none">
+      <rect x="2" y="2" width="20" height="14" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </g>
+    <text x="48" y="31" class="title">DSAR Web Desk</text>
+    <text x="16" y="58" class="sub">React + FastAPI</text>
+    <text x="16" y="78" class="sub">• Incoming request queue</text>
+    <text x="16" y="96" class="sub">• Single vs 7-agent toggle</text>
+    <text x="16" y="114" class="sub">• Redaction diff &amp; PDF</text>
+    <text x="16" y="134" class="mono">HttpOnly cookie · 24h TTL</text>
+  </g>
+
+  <!-- 2. Control Plane & Deterministic Guard Layer -->
+  <g transform="translate(290, 82)">
+    <rect class="box-guard" width="430" height="230" />
+    <!-- Shield icon -->
+    <g transform="translate(16, 14)" stroke="#b42318" stroke-width="2" fill="none">
+      <path d="M12 2L4 5v6c0 5.2 3.4 9.7 8 11 4.6-1.3 8-5.8 8-11V5l-8-3z" />
+      <path d="M9 12l2 2 4-4" />
+    </g>
+    <text x="48" y="30" class="title">Control Plane &amp; Code Guard Layer</text>
+    <text x="48" y="47" class="mono-red">policy.yaml → rendered into prompts + enforced in code</text>
+
+    <!-- Inner Agent Box -->
+    <g transform="translate(16, 64)">
+      <rect class="box" width="398" height="72" />
+      <!-- CPU/Agent icon -->
+      <g transform="translate(12, 14)" stroke="#16181d" stroke-width="1.6" fill="none">
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+      </g>
+      <text x="44" y="29" class="title" style="font-size:14px;">Bounded Agent Loop (Single or 7-Agent Team)</text>
+      <text x="44" y="47" class="sub">Mistral EU (live default) · DeepSeek · Replay cassettes</text>
+      <text x="44" y="63" class="mono">T=0.0 · caps: 60 calls / $0.30 / 15m · circuit breakers</text>
+    </g>
+
+    <!-- Guard pills inside Control Plane -->
+    <g transform="translate(16, 148)">
+      <rect class="box-sub" width="126" height="66" />
+      <text x="10" y="20" class="title" style="font-size:12px;">State Machine</text>
+      <text x="10" y="37" class="sub">Fixed stage order</text>
+      <text x="10" y="53" class="mono-red">case/machine.py</text>
+    </g>
+    <g transform="translate(152, 148)">
+      <rect class="box-sub" width="126" height="66" />
+      <text x="10" y="20" class="title" style="font-size:12px;">Scope Authority</text>
+      <text x="10" y="37" class="sub">HMAC case token</text>
+      <text x="10" y="53" class="mono-red">scope/tokens.py</text>
+    </g>
+    <g transform="translate(288, 148)">
+      <rect class="box-sub" width="126" height="66" />
+      <text x="10" y="20" class="title" style="font-size:12px;">Redaction &amp; Claims</text>
+      <text x="10" y="37" class="sub">Zero-leak verify</text>
+      <text x="10" y="53" class="mono-red">desk/redaction.py</text>
+    </g>
+  </g>
+
+  <!-- 3. Human Approval Gate & Release -->
+  <g transform="translate(790, 92)">
+    <rect class="box-human" width="298" height="150" />
+    <!-- Lock / Sign-off icon -->
+    <g transform="translate(16, 15)" stroke="#9a5b13" stroke-width="1.8" fill="none">
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </g>
+    <text x="48" y="31" class="title">Human Sign-Off Gate</text>
+    <text x="16" y="54" class="mono-amber">No LLM can send or release</text>
+    <text x="16" y="76" class="sub">• HMAC approval over SHA-256 pack hash</text>
+    <text x="16" y="95" class="sub">• Art. 9 special-category acknowledgement</text>
+    <text x="16" y="114" class="sub">• NEEDS_HUMAN: Art. 12(4) refusal / close</text>
+    <text x="16" y="135" class="mono">→ Outbox + PDF + Immutable Audit Log</text>
+  </g>
+
+  <!-- 4. Subject-Scoped MCP Servers (Bottom Left/Center) -->
+  <g transform="translate(290, 380)">
+    <rect class="box-accent" width="430" height="145" />
+    <!-- Database icon -->
+    <g transform="translate(16, 14)" stroke="#155e4b" stroke-width="1.8" fill="none">
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v12c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+      <path d="M4 11c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+    </g>
+    <text x="48" y="30" class="title">4 Subject-Scoped MCP Servers (Read-Only)</text>
+    <text x="48" y="47" class="mono">Token injected by code · models cannot query other customers</text>
+
+    <g transform="translate(16, 66)">
+      <rect class="box" width="92" height="60" />
+      <text x="12" y="26" class="title" style="font-size:13px;">CRM</text>
+      <text x="12" y="44" class="sub">Identities</text>
+    </g>
+    <g transform="translate(118, 66)">
+      <rect class="box" width="92" height="60" />
+      <text x="12" y="26" class="title" style="font-size:13px;">Orders</text>
+      <text x="12" y="44" class="sub">Purchases</text>
+    </g>
+    <g transform="translate(220, 66)">
+      <rect class="box" width="92" height="60" />
+      <text x="12" y="26" class="title" style="font-size:13px;">Helpdesk</text>
+      <text x="12" y="44" class="sub">Tickets</text>
+    </g>
+    <g transform="translate(322, 66)">
+      <rect class="box" width="92" height="60" />
+      <text x="12" y="26" class="title" style="font-size:13px;">Web Logs</text>
+      <text x="12" y="44" class="sub">Events</text>
+    </g>
+  </g>
+
+  <!-- 5. A2A DPO Advisor (Bottom Right) -->
+  <g transform="translate(790, 300)">
+    <rect class="box" width="298" height="106" />
+    <!-- Scale / Advice icon -->
+    <g transform="translate(16, 14)" stroke="#155e4b" stroke-width="1.8" fill="none">
+      <path d="M12 3v18M5 7h14M6 7l-3 6h6l-3-6zM18 7l-3 6h6l-3-6z" />
+    </g>
+    <text x="48" y="30" class="title">DPO Advisor (A2A)</text>
+    <text x="16" y="54" class="sub">Separate service for repeat, extension &amp; Art. 9 edge cases.</text>
+    <text x="16" y="74" class="mono-red">Egress filter: 0 personal data crosses boundary</text>
+    <text x="16" y="92" class="mono">advisor/egress.py · JSON-RPC /a2a</text>
+  </g>
+
+  <!-- 6. PII-Free Telemetry (Bottom Right below Advisor) -->
+  <g transform="translate(790, 424)">
+    <rect class="box-sub" width="298" height="101" />
+    <!-- Activity / Pulse icon -->
+    <g transform="translate(16, 14)" stroke="#16181d" stroke-width="1.8" fill="none">
+      <path d="M2 12h4l3-7 4 14 3-7h6" />
+    </g>
+    <text x="48" y="30" class="title">PII-Free Telemetry &amp; Evals</text>
+    <text x="16" y="54" class="sub">Keyed HMAC IDs + attribute scrubber (0 leaks tested).</text>
+    <text x="16" y="74" class="sub">OpenTelemetry spans, Prometheus metrics, 160-case suite.</text>
+    <text x="16" y="91" class="mono">telemetry/otel.py · evals/</text>
+  </g>
+
+  <!-- 7. Checkpoints & Sandboxes (Bottom Left) -->
+  <g transform="translate(32, 380)">
+    <rect class="box-sub" width="195" height="145" />
+    <!-- Hard drive / checkpoint icon -->
+    <g transform="translate(16, 14)" stroke="#16181d" stroke-width="1.8" fill="none">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 13h18M7 16.5h.01M11 16.5h.01" />
+    </g>
+    <text x="48" y="30" class="title">State &amp; Leases</text>
+    <text x="16" y="56" class="sub">Per-session sandboxes</text>
+    <text x="16" y="76" class="sub">• Stage checkpoints</text>
+    <text x="16" y="95" class="sub">• Case TTL locks</text>
+    <text x="16" y="114" class="sub">• Idempotent outbox IDs</text>
+    <text x="16" y="133" class="mono">desk/checkpoints.py</text>
+  </g>
+
+  <!-- Arrows -->
+  <!-- Web Desk -> Control Plane -->
+  <path class="edge" d="M 227 167 L 282 167" marker-end="url(#arrow)" />
+  <text x="234" y="157" class="edge-label">DSAR</text>
+
+  <!-- Control Plane -> Human Gate -->
+  <path class="edge" d="M 720 167 L 782 167" marker-end="url(#arrow)" />
+  <text x="728" y="157" class="edge-label">Pack /</text>
+  <text x="728" y="182" class="edge-label">Handoff</text>
+
+  <!-- Control Plane <-> MCP Servers -->
+  <path class="edge" d="M 505 312 L 505 372" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+  <text x="515" y="346" class="edge-label">MCP + HMAC token</text>
+
+  <!-- Control Plane -> A2A Advisor -->
+  <path class="edge" d="M 720 265 L 755 265 L 755 352 L 782 352" marker-end="url(#arrow)" />
+  <text x="724" y="255" class="edge-label">A2A</text>
+
+  <!-- Control Plane -> Telemetry (dashed) -->
+  <path class="edge-dashed" d="M 720 295 L 742 295 L 742 474 L 782 474" marker-end="url(#arrow-muted)" />
+
+  <!-- Control Plane -> Checkpoints (dashed) -->
+  <path class="edge-dashed" d="M 290 290 L 130 290 L 130 372" marker-end="url(#arrow-muted)" />
+  <text x="140" y="335" class="edge-label">Checkpoints</text>
+</svg>

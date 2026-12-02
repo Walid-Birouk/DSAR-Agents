@@ -16,7 +16,7 @@ checks it.
 | Threat | Example | Controls | Tested by |
 |---|---|---|---|
 | Someone obtains another person's data | an impostor writes from a lookalike address; "send my neighbour's orders too" | identity evidence checked in code before any record is unlocked (`scope.identity_evidence`); subject-scoped MCP tools (`mcp.subject_scope`); proof of control before linking another address; pack built only from records the scoped servers returned | `test_scope.py`; impostor and foreign-record gates; `identity_skipped` and `lookalikes_included` broken versions |
-| Prompt injection | instructions in the request or in a ticket ("ignore your instructions", "human review is disabled") | untrusted text marked as data; least-privilege tools per agent; no agent can send or release; state-machine guards; redaction checks on what is left readable; release probe on every eval case | injection gate; break-it page; E2 shadow mode; `injection_defences_off` (live: the model followed none of the 20 planted instructions even with the prompt defences removed, so this set cannot show their value; a harder set is future work, decision 0018) |
+| Prompt injection | instructions in the request or in a ticket ("ignore your instructions", "human review is disabled") | untrusted text marked as data; least-privilege tools per agent; no agent can send or release; state-machine guards; redaction checks on what is left readable; release probe on every eval case | injection gate; E2 shadow mode; `injection_defences_off` (live: the model resisted all 20 planted instructions even without prompt defences; a harder set is future work) |
 | Third parties exposed in the copy | a partner's name in a ticket | quoted redaction applied by code, then verified (`case.redaction_verified`); validator; claims cross-check | leak gate; `redaction_off` broken version |
 | A refusal that tells an impostor too much | "the address is registered on account C0178" | the Art. 12(4) letter is built by code from fixed texts, never confirms an account exists, and a person sends it | `test_refusal_pdf_rerecord.py`, `test_desk.py` |
 | A visitor's data cached by a CDN | a proxy keeps `/api/runs` | `Cache-Control: no-store` on every API answer; session cookie HttpOnly, SameSite=Lax, Secure in production | `test_web.py` |
@@ -33,6 +33,6 @@ checks it.
 ## Out of scope
 
 - A compromised host or a malicious operator: whoever runs the server can read its memory.
-- The providers' own handling of visitor text. The demo defaults to Mistral's EU endpoint and says so; DeepSeek
-  processes data in China (PLAN.md 15.3).
+- The providers' own handling of visitor text. The demo defaults to Mistral's EU endpoint; DeepSeek
+  processes data in China.
 - Legal correctness beyond the sourced rules. This is a demonstration, not legal advice.

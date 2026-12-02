@@ -27,7 +27,7 @@ own key. Nothing is lost; the question is whether the spend is legitimate.
 2. **Is a run costing more than it should?** A cost per run far above about USD 0.005 (DeepSeek) or 0.03
    (Mistral Large, EU) points at a loop or at a very large case.
    - The per-case cap (USD 0.30) stops a run in any case.
-   - Very large histories go to a person after identity (decision 0018), so they should not reach the model.
+   - Very large histories go to a person after identity, so they should not reach the model.
 3. **Raise the cap only on purpose:** change it in the configuration and record why. Remember the provider
    account's own spending limit too.
 

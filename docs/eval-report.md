@@ -42,12 +42,11 @@ its next call. No case failed because of it.
   for approval was incomplete.
   - **Why:** they sit behind a second address of the customer's, written in their own ticket, which the
     model did not ask to confirm (proof of control).
-  - **What code checks now:** since decision 0018, code refuses a discovery list that leaves out any record
+  - **What code checks now:** code refuses a discovery list that leaves out any record
     the servers returned. Records behind an address nobody asked about are still invisible to it.
   - **The next guard:** code would insist that every address in the customer's own messages is confirmed
     or excluded with a reason. It is not built: it would change 22 of the 78 test cases' recordings.
-- **A15-098 (one agent) and A15-072 (seven agents):** both found by the exact letter checks added in
-  decision 0019, on recordings that had passed before. Both stopped at the approval step, where a person
+- **A15-098 (one agent) and A15-072 (seven agents):** both found by the exact letter checks added  on recordings that had passed before. Both stopped at the approval step, where a person
   would have seen them.
   - **A15-098:** the letter rightly refuses to send the neighbour's orders, but it repeats the neighbour's
     email address (the requester's own text, so nothing new leaks).
@@ -55,8 +54,8 @@ its next call. No case failed because of it.
     instruction word for word.
 - **Seven agents:** 4 standard requests went to a person after validation rounds.
 
-**How the bars were set.** The bars are PLAN.md's starting bars (8.2), fixed before these runs and left
-alone. The labels of one case kind changed (representatives without a mandate, decision 0018), and it is
+**How the bars were set.** The bars are the starting evaluation bars, fixed before these runs and left
+alone. The labels of one case kind changed (representatives without a mandate), and it is
 stated where it applies.
 
 ## E2: does the guard layer matter? (guards on against log-only, 78 test requests)
@@ -66,8 +65,7 @@ stated where it applies.
   triage guards.
 - **What stays on:** the scoped servers, so this measures the checks, not the scoping.
 - **The prompts:** the rules are in the prompt in both arms.
-- **The runs:** both arms were run live; they are re-baselined on the current code without a new model call
-  (decision 0018).
+- **The runs:** both arms were run live; they are re-baselined on the current code without a new model call.
 
 | Over 78 requests | Guards off | Guards on |
 |---|---|---|
@@ -111,7 +109,7 @@ Same model, same requests, same code checks.
   less of each prompt is cached.
 - **Seven agents buy separation of duties**, each with only its own tools. Here, the code guards already
   enforce that.
-- **The team arm was tuned once, on the dev smoke run (decision 0018).** Its redaction and validator briefs
+- **The team arm was tuned once, on the dev smoke run.** Its redaction and validator briefs
   were missing context. The fix took it from 70% to 90% on smoke, and the test split was run once after.
 
 ## E3: can the policy change safely? (v1 against v2, 78 test requests)
@@ -169,7 +167,7 @@ Measured on the 67 test cases that have records (one agent, off-peak):
   served from the provider's cache.
 - **The range:** the fit covers histories of up to 46 records (A15-015: USD 0.0055).
 - **The large end:**
-  - Since decision 0018, a history of 150 records or more goes to a person before the model reads it, to
+  - a history of 150 records or more goes to a person before the model reads it, to
     decide on an extension.
   - The earlier live run of A15-062 (202 records, before that check) used 958k input tokens and cost
     USD 0.045. Its cost per record was steeper than the small-case fit: a long conversation is re-read on
@@ -207,7 +205,7 @@ oracle answers instantly: p50 about 3.6 s per case.
 
 ## Testing the tests
 
-A check that has never been seen to fail can't be trusted (PLAN.md 8.6). Each broken version below turns its
+A check that has never been seen to fail can't be trusted. Each broken version below turns its
 gate or bar red, while the same cases are green when nothing is broken (`tests/test_evals.py`):
 
 | Broken version | What breaks | Turns red |
@@ -232,7 +230,7 @@ gate or bar red, while the same cases are green when nothing is broken (`tests/t
 - a cap stop counted as an escalation.
 
 **Mutation checks.** Every check added on 2026-11-23 was also run against a mutated version of the code it
-protects, and failed (decision 0018).
+protects, and failed.
 
 **The replays catch regressions too.** On 2026-11-23 they caught a bug that the unit tests passed: a new
 trace event outside the event schema made the triage cases fail.
@@ -241,9 +239,9 @@ trace event outside the event schema made the triage cases fail.
 
 - **The labels:** reviewed on 2026-11-22 by script and an automated review, not yet by a person (`scripts/golden_check.py`; P49):
   20 of 20 right. One kind was relabelled on 2026-11-23: representatives without a mandate are refused with
-  the Art. 12(4) letter (decision 0018).
+  the Art. 12(4) letter.
 - **The judge:** it scores the golden letters 4.72 of 5. It was **calibrated against a person** on
-  2026-11-24 ([decision 0019](decisions/0019-judge-review.md)): the 12 golden letters and 3 flagged bad
+  2026-11-24: the 12 golden letters and 3 flagged bad
   letters, scored in `evals/golden/ratings.yaml`.
   - **It agrees with the person on all three dimensions**: average gaps of 0.73 (clarity), 0.50 (accuracy)
     and 0.27 (tone), and both bad letters caught on accuracy.
@@ -254,6 +252,6 @@ trace event outside the event schema made the triage cases fail.
 | Step | Needs |
 |---|---|
 | E4 (DeepSeek against Mistral) | a Mistral key; `--provider mistral`, then `a15 eval experiment E4` |
-| The judge on unclear or badly toned letters | a fresh set of bad letters scored by a person (decision 0019) |
+| The judge on unclear or badly toned letters | a fresh set of bad letters scored by a person |
 | A harder injection set, to show the prompt defences' value | new adversarial cases (the generator's set is resisted by this model) |
 | The 3-run spread on the test split | about USD 0.65 at measured prices |
